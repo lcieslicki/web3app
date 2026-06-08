@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "contract:deploy:local": "node scripts/deploy-local-counter.mjs",
-    "contract:deploy:local:docker": "docker compose exec -e ANVIL_PRIVATE_KEY app npm run contract:deploy:local",
+    "contract:deploy:local:docker": "docker compose exec -e ANVIL_PRIVATE_KEY -e ANVIL_RPC_URL=http://anvil:8545 app npm run contract:deploy:local",
     "docker:up": "docker compose up --build",
     "docker:down": "docker compose down",
     "docker:typecheck": "docker compose exec app npm run typecheck",

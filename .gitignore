@@ -9,4 +9,5 @@ coverage/
 .DS_Store
 .idea/
 .vscode/
+src/blockchain/deployments/local.json
 src/blockchain/deployments/*.local.json

@@ -1,7 +1,7 @@
 # Manual QA Checklist
 
 1. Start Docker with `npm run docker:up`.
-2. Deploy the Counter contract with `npm run contract:deploy:local`.
+2. Deploy the Counter contract inside Docker with `docker compose exec -e ANVIL_PRIVATE_KEY app npm run contract:deploy:local`.
 3. Open `http://localhost:5173` in the test browser profile.
 4. Connect MetaMask.
 5. Confirm the app shows Anvil Local chain ID `31337`.

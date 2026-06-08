@@ -112,6 +112,18 @@ export default function App() {
       return;
     }
 
+    if (!isConnected) {
+      setError('Connect MetaMask to send an increment transaction.');
+      setPhase('failed');
+      return;
+    }
+
+    if (!networkOk) {
+      setError(`Wrong network selected. Current Chain ID: ${chainId ?? 'Unknown'}, expected ${anvilLocal.id}.`);
+      setPhase('failed');
+      return;
+    }
+
     try {
       setPhase('preparing');
       await new Promise((resolve) => window.setTimeout(resolve, 120));

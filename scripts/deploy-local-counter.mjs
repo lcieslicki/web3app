@@ -7,7 +7,9 @@ import { privateKeyToAccount } from 'viem/accounts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
-const rpcUrl = process.env.ANVIL_RPC_URL ?? 'http://127.0.0.1:8545';
+const isDocker = fs.existsSync('/.dockerenv');
+const defaultRpcUrl = isDocker ? 'http://anvil:8545' : 'http://127.0.0.1:8545';
+const rpcUrl = process.env.ANVIL_RPC_URL ?? defaultRpcUrl;
 const privateKey = process.env.ANVIL_PRIVATE_KEY;
 
 if (!privateKey) {

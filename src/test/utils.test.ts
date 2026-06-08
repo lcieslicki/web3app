@@ -39,4 +39,12 @@ describe('error mapping', () => {
   it('maps insufficient funds errors', () => {
     expect(getReadableErrorMessage(new Error('insufficient funds for gas * price + value'))).toBe('Insufficient test ETH for gas');
   });
+
+  it('maps viem chain mismatch errors', () => {
+    expect(
+      getReadableErrorMessage(
+        new Error('The current chain of the wallet (id: 1) does not match the target chain for the transaction (id: 31337).')
+      )
+    ).toBe('Wrong network selected');
+  });
 });

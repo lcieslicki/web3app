@@ -10,7 +10,12 @@ export function getReadableErrorMessage(error: unknown): string {
     return 'Insufficient test ETH for gas';
   }
 
-  if (lower.includes('chain') && lower.includes('mismatch')) {
+  if (
+    lower.includes('chain') &&
+    (lower.includes('mismatch') ||
+      lower.includes('does not match the target chain') ||
+      lower.includes('current chain of the wallet'))
+  ) {
     return 'Wrong network selected';
   }
 

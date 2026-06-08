@@ -49,7 +49,9 @@ ANVIL_PRIVATE_KEY=0xLOCAL_ANVIL_PRIVATE_KEY \
 docker compose exec -e ANVIL_PRIVATE_KEY app npm run contract:deploy:local
 ```
 
-The deployment script compiles `contracts/Counter.sol`, deploys it to Anvil, and writes the address to `src/blockchain/deployments/local.json`. The frontend reads this file; UI components do not hardcode contract addresses.
+The deployment script compiles `contracts/Counter.sol`, deploys it to Anvil, and writes the address to `src/blockchain/deployments/local.json`. The frontend reads this file; UI components do not hardcode contract addresses. `local.json` is gitignored; see `local.sample.json` for the expected shape.
+
+Inside Docker, the deploy script automatically uses `http://anvil:8545`. When run directly on the host, it uses `http://127.0.0.1:8545`. You can override either mode with `ANVIL_RPC_URL`.
 
 ## MetaMask Manual Test
 

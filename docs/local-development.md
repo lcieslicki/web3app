@@ -22,4 +22,6 @@ docker compose exec -e ANVIL_PRIVATE_KEY app npm run contract:deploy:local
 
 The deployment updates `src/blockchain/deployments/local.json`. Restart or refresh the Vite app if it was already open.
 
+The deployment script uses `http://anvil:8545` automatically inside Docker. The browser-facing MetaMask RPC remains `http://localhost:8545`.
+
 Local Anvil pre-funds development accounts with test ETH, so faucet coins are not required.
