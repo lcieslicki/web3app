@@ -2,6 +2,9 @@
 
 Chain Counter is a small React + TypeScript Web3 learning dApp. It demonstrates the transaction lifecycle end to end: connect MetaMask, validate the local chain, read `count()`, send `increment()`, confirm in MetaMask, wait for a receipt, refresh state, and inspect the last transaction.
 
+![Chain Counter user flow](docs/screens.png)
+
+
 ## Stack
 
 - React, TypeScript, Vite
