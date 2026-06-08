@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chain Counter — Interactive Prototype</title>
+<link rel="stylesheet" href="app/tokens.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: 'Geist', system-ui, sans-serif;
+    background:
+      radial-gradient(60% 50% at 50% 0%, #15151c, #0a0a0e 70%),
+      #08080b;
+    background-attachment: fixed;
+    color: #e9ebf2;
+    -webkit-font-smoothing: antialiased;
+  }
+  #root { min-height: 100%; }
+
+  /* ---- prototype chrome (the page around the frames) ---- */
+  .pt-bar {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 14px 26px;
+    background: color-mix(in oklab, #0a0a0e 80%, transparent);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(150,162,196,0.10);
+  }
+  .pt-bar .brand { display: flex; align-items: center; gap: 11px; }
+  .pt-bar .brand .mk {
+    width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: #fff;
+    background: linear-gradient(150deg, #9a82ff, #7c5cff);
+    box-shadow: 0 5px 18px -6px rgba(124,92,255,.6);
+  }
+  .pt-bar .brand b { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+  .pt-bar .brand span { font-size: 12px; color: #6a7488; }
+  .pt-spacer { flex: 1; }
+
+  .pt-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 11px; background: #111219; border: 1px solid rgba(150,162,196,.12); }
+  .pt-chip {
+    border: none; background: transparent; color: #a4adc1;
+    font-family: 'Geist Mono', monospace; font-size: 11.5px; font-weight: 500;
+    padding: 6px 11px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+    transition: background .15s, color .15s;
+  }
+  .pt-chip:hover { color: #eef1f8; }
+  .pt-chip.on { background: #7c5cff; color: #fff; box-shadow: 0 4px 12px -4px rgba(124,92,255,.6); }
+  .pt-lbl { font-family: 'Geist Mono', monospace; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: #5a6377; margin-right: 4px; }
+
+  .pt-link {
+    display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+    color: #c7cdda; font-size: 12.5px; font-weight: 500;
+    padding: 7px 13px; border-radius: 9px; border: 1px solid rgba(150,162,196,.16); background: #111219;
+    transition: border-color .15s, color .15s;
+  }
+  .pt-link:hover { color: #fff; border-color: rgba(150,162,196,.32); }
+
+  .pt-canvas {
+    overflow: auto; width: 100%;
+    background-image: radial-gradient(rgba(150,162,196,0.06) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+  .pt-stage {
+    display: flex; align-items: flex-start; justify-content: center; gap: 40px;
+    min-width: max-content; padding: 40px 48px 64px;
+  }
+  .pt-frame-label {
+    display: flex; align-items: center; gap: 8px; margin: 0 0 13px 4px;
+    font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #6a7488;
+  }
+  .pt-frame-label .pip { width: 6px; height: 6px; border-radius: 50%; background: #7c5cff; }
+  .pt-hint {
+    font-size: 12px; color: #6a7488; display: flex; align-items: center; gap: 7px;
+  }
+  .pt-hint kbd {
+    font-family: 'Geist Mono', monospace; font-size: 11px; padding: 2px 7px; border-radius: 6px;
+    background: #15161e; border: 1px solid rgba(150,162,196,.18); color: #a4adc1;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="frames/browser-window.jsx"></script>
+<script type="text/babel" src="frames/ios-frame.jsx"></script>
+<script type="text/babel" src="app/ui.jsx"></script>
+<script type="text/babel" src="app/cards.jsx"></script>
+<script type="text/babel" src="app/dapp.jsx"></script>
+<script type="text/babel" src="app/sim.jsx"></script>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accent": "#3b82f6"
+}/*EDITMODE-END*/;
+
+const SCENARIOS = [
+  ['disconnected', 'disconnected'],
+  ['connected',    'connected'],
+  ['wrong',        'wrong network'],
+  ['pending',      'pending'],
+  ['confirmed',    'confirmed'],
+  ['rejected',     'rejected'],
+];
+
+// derive which scenario chip is "current" from live state
+function currentScenario(st) {
+  if (!st.connected) return 'disconnected';
+  if (!st.networkOk) return 'wrong';
+  if (st.txPhase === 'rejected') return 'rejected';
+  if (['prepare','approve','submitted','pending'].includes(st.txPhase)) return 'pending';
+  if (st.txPhase === 'confirmed') return 'confirmed';
+  return 'connected';
+}
+
+function App() {
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const [env, setEnvLocal] = useState('anvil');
+  const { st, h, bump, setScenario, setEnv } = useChainCounter('anvil');
+
+  useEffect(() => { setEnv(env); }, [env]);
+
+  const cur = currentScenario(st);
+  const accentStyle = { '--accent': t.accent };
+
+  return (
+    <div style={accentStyle}>
+      <div className="pt-bar">
+        <div className="brand">
+          <span className="mk" style={{ background: `linear-gradient(150deg, color-mix(in oklab, ${t.accent} 80%, white), ${t.accent})` }}>
+            <window.CCIcon.cube size={16} />
+          </span>
+          <div style={{ lineHeight: 1.2 }}>
+            <b>Chain Counter</b><br /><span>Interactive prototype · desktop + mobile, synced</span>
+          </div>
+        </div>
+
+        <div className="pt-spacer" />
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <span className="pt-lbl">Jump to state</span>
+          <div className="pt-seg">
+            {SCENARIOS.map(([key, label]) => (
+              <button key={key} className={`pt-chip${cur === key ? ' on' : ''}`}
+                      style={cur === key ? { background: t.accent } : null}
+                      onClick={() => setScenario(key)}>{label}</button>
+            ))}
+          </div>
+          <div className="pt-seg" title="Switch the demo environment">
+            {['anvil','sepolia'].map((e) => (
+              <button key={e} className={`pt-chip${env === e ? ' on' : ''}`}
+                      style={env === e ? { background: t.accent } : null}
+                      onClick={() => setEnvLocal(e)}>{e === 'anvil' ? 'Anvil' : 'Sepolia'}</button>
+            ))}
+          </div>
+          <a className="pt-link" href="Chain Counter — States.html">
+            All states <window.CCIcon.chevron size={14} />
+          </a>
+        </div>
+      </div>
+
+      <div className="pt-canvas">
+        <div className="pt-stage">
+          <div>
+            <div className="pt-frame-label"><span className="pip" /> Desktop · 1280×800 viewport</div>
+            <ChromeWindow width={920} height={812} url="localhost:5173 — chain-counter"
+                          tabs={[{ title: 'Chain Counter · dApp' }]}>
+              <div style={{ height: '100%', background: 'var(--bg)' }}>
+                <ChainCounter st={st} h={h} bump={bump} />
+              </div>
+            </ChromeWindow>
+            <div className="pt-hint" style={{ marginTop: 14 }}>
+              <window.CCIcon.bolt size={14} />
+              Click <kbd>Connect MetaMask</kbd> then <kbd>Increment counter</kbd> to walk the full lifecycle.
+            </div>
+          </div>
+
+          <div>
+            <div className="pt-frame-label"><span className="pip" /> Mobile · iPhone</div>
+            <IOSDevice dark width={398} height={812}>
+              <ChainCounterMobile st={st} h={h} bump={bump} />
+            </IOSDevice>
+          </div>
+        </div>
+      </div>
+
+      <TweaksPanel>
+        <TweakSection label="Brand" />
+        <TweakColor label="Accent" value={t.accent}
+                    options={['#7c5cff', '#3b82f6', '#22d3ee', '#f0559e']}
+                    onChange={(v) => setTweak('accent', v)} />
+      </TweaksPanel>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

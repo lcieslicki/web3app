@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chain Counter — All States</title>
+<link rel="stylesheet" href="app/tokens.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { font-family: 'Geist', system-ui, sans-serif; background: #f0eee9; }
+  /* the back link floats above the canvas */
+  .st-back {
+    position: fixed; top: 16px; left: 18px; z-index: 9999;
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+    font-family: 'Geist Mono', monospace; font-size: 12px; font-weight: 500; color: #4a4034;
+    padding: 8px 13px; border-radius: 9px; background: #fff;
+    border: 1px solid rgba(0,0,0,.1); box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  }
+  .st-back:hover { border-color: rgba(0,0,0,.22); }
+  .st-back svg { transform: rotate(180deg); }
+</style>
+</head>
+<body>
+<a class="st-back" href="Chain Counter.html"><span id="chev"></span> Back to prototype</a>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="frames/ios-frame.jsx"></script>
+<script type="text/babel" src="frames/design-canvas.jsx"></script>
+<script type="text/babel" src="app/ui.jsx"></script>
+<script type="text/babel" src="app/cards.jsx"></script>
+<script type="text/babel" src="app/dapp.jsx"></script>
+<script type="text/babel" src="app/sim.jsx"></script>
+
+<script type="text/babel">
+const noop = () => {};
+const H = { onConnect: noop, onDisconnect: noop, onSwitch: noop, onRefresh: noop, onIncrement: noop, onConfirm: noop, onReject: noop };
+
+// [key, label, desktop height]
+const STATES = [
+  ['disconnected', '01 · Disconnected',   'Wallet not connected — counter locked, connect CTA front and centre.',         1180],
+  ['connected',    '02 · Connected',      'Correct network, value read from contract, increment enabled.',                1200],
+  ['wrong',        '03 · Wrong network',  'Network guard blocks interaction and offers a switch action.',                 1600],
+  ['pending',      '04 · Pending',        'Transaction broadcast — stepper active, awaiting block confirmation.',         1240],
+  ['confirmed',    '05 · Confirmed',      'Block mined, counter updated, success alert + explorer link.',                  1440],
+  ['rejected',     '06 · Rejected',       'User declined in MetaMask — human-readable error with retry.',                  1340],
+];
+
+function DeskFrame({ k, env }) {
+  const st = window.scenarioState(k, env);
+  return (
+    <div style={{ width: '100%', height: '100%', background: 'var(--bg)', '--accent': '#7c5cff' }}>
+      <ChainCounter st={st} h={H} flat />
+    </div>
+  );
+}
+function MobileFrame({ k, env }) {
+  const st = window.scenarioState(k, env);
+  return (
+    <div style={{ '--accent': '#7c5cff', height: '100%' }}>
+      <IOSDevice dark width={398} height={812}>
+        <ChainCounterMobile st={st} h={H} bump={false} />
+      </IOSDevice>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <DesignCanvas>
+      <DCSection id="desktop" title="Desktop dashboard — all states"
+                 subtitle="1160px artboards · drag to reorder · click a label or ⤢ to focus full-screen">
+        {STATES.map(([k, label, , h]) => (
+          <DCArtboard key={k} id={k} label={label} width={1160} height={h}>
+            <DeskFrame k={k} env="anvil" />
+          </DCArtboard>
+        ))}
+      </DCSection>
+
+      <DCSection id="mobile" title="Mobile dashboard — all states"
+                 subtitle="iPhone · sticky wallet strip, large counter, full-width primary action">
+        {STATES.map(([k, label]) => (
+          <DCArtboard key={k} id={'m-' + k} label={label} width={398} height={812}>
+            <MobileFrame k={k} env="anvil" />
+          </DCArtboard>
+        ))}
+      </DCSection>
+
+      <DCSection id="explorer" title="Environment variants"
+                 subtitle="Same UI, public testnet — explorer link becomes active">
+        <DCArtboard id="sepolia-confirmed" label="Sepolia · confirmed (explorer enabled)" width={1160} height={1440}>
+          <DeskFrame k="confirmed" env="sepolia" />
+        </DCArtboard>
+      </DCSection>
+    </DesignCanvas>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
